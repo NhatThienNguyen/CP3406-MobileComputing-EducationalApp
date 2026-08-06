@@ -1,7 +1,6 @@
 # CP3406-MobileComputing-EducationalApp
-
 ## This app is built for educational purposes
-- The app is will help people to learn through Quizzes
+- The app is to helping people to learn through Quizzes
 - There are multiple topics users can choose to learn.
 - There are hard, medium and easy mode for people to choose in Setting page
 ## This app contain these main part:
