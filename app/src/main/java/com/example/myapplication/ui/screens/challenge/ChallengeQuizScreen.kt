@@ -21,6 +21,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,7 +40,8 @@ private val CorrectGreen = Color(0xFF2E7D32)
 
 /**
  * Challenge-mode quiz flow: loading -> one question at a time (with a
- * per-question countdown) -> a temporary "quiz complete" summary.
+ * per-question countdown) -> a scored results screen (score, correct
+ * count, best streak this run, and a "play again" option).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,9 +78,13 @@ fun ChallengeQuizScreen(
             when {
                 uiState.isLoading -> LoadingContent()
                 uiState.errorMessage != null -> ErrorContent(uiState.errorMessage!!)
-                uiState.isQuizComplete -> QuizCompleteContent(
+                uiState.isQuizComplete -> ResultsContent(
+                    totalScore = uiState.totalScore,
                     correctCount = uiState.correctCount,
                     totalQuestions = uiState.totalQuestions,
+                    longestStreakThisRun = uiState.longestStreakThisRun,
+                    isNewHighScore = uiState.isNewHighScore,
+                    onPlayAgain = viewModel::onPlayAgain,
                     onFinish = onFinish
                 )
                 else -> uiState.currentQuestion?.let { question ->
@@ -112,9 +118,13 @@ private fun ErrorContent(message: String) {
 }
 
 @Composable
-private fun QuizCompleteContent(
+private fun ResultsContent(
+    totalScore: Int,
     correctCount: Int,
     totalQuestions: Int,
+    longestStreakThisRun: Int,
+    isNewHighScore: Boolean,
+    onPlayAgain: () -> Unit,
     onFinish: () -> Unit
 ) {
     Column(
@@ -122,20 +132,55 @@ private fun QuizCompleteContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+        if (isNewHighScore) {
+            Text(
+                text = "New high score!",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(Modifier.height(8.dp))
+        }
+
         Text("Quiz complete!", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(20.dp))
+
         Text(
-            text = "You got $correctCount / $totalQuestions correct",
-            style = MaterialTheme.typography.bodyLarge
+            text = "$totalScore",
+            style = MaterialTheme.typography.displayMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary
         )
-        Spacer(Modifier.height(4.dp))
         Text(
-            text = "(Full scoring + results screen coming in the next step)",
-            style = MaterialTheme.typography.bodySmall,
+            text = "points",
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+
         Spacer(Modifier.height(24.dp))
-        Button(onClick = onFinish) { Text("Back to Activity") }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+            StatColumn(label = "Correct", value = "$correctCount/$totalQuestions")
+            StatColumn(label = "Best streak", value = "$longestStreakThisRun")
+        }
+
+        Spacer(Modifier.height(32.dp))
+
+        Button(onClick = onPlayAgain, modifier = Modifier.fillMaxWidth()) {
+            Text("Play again")
+        }
+        Spacer(Modifier.height(8.dp))
+        TextButton(onClick = onFinish, modifier = Modifier.fillMaxWidth()) {
+            Text("Back to Activity")
+        }
+    }
+}
+
+@Composable
+private fun StatColumn(label: String, value: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(text = value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(text = label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -212,8 +257,7 @@ private fun AnswerButton(
     isAnswerLocked: Boolean,
     onClick: () -> Unit
 ) {
-    // Game mode only reveals right/wrong on the answer the user picked
-    // it never shows which option was correct if they got it wrong.
+    // Game mode only reveals right/wrong on the answer the user picked, it never shows which option was correct if they got it wrong.
     val containerColor = when {
         !isSelected -> MaterialTheme.colorScheme.surfaceVariant
         isCorrectAnswer -> CorrectGreen
