@@ -15,7 +15,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -30,8 +29,8 @@ import com.example.myapplication.data.model.Difficulty
 import com.example.myapplication.ui.screens.settings.SettingsViewModel
 
 /**
- * Lets the user adjust preferences: sound on/off, and Challenge-mode
- * difficulty (question count + per-question timer).
+ * Lets the user adjust Challenge-mode difficulty
+ * (question count + per-question timer).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,7 +40,11 @@ fun SettingsScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Settings") }) }
+        topBar = {
+            TopAppBar(
+                title = { Text("Settings") }
+            )
+        }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -50,11 +53,6 @@ fun SettingsScreen(
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            SoundSection(
-                isSoundEnabled = uiState.isSoundEnabled,
-                onToggle = viewModel::onSoundToggled
-            )
-
             DifficultySection(
                 selectedDifficulty = uiState.difficulty,
                 onDifficultySelected = viewModel::onDifficultySelected
@@ -64,56 +62,39 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun SoundSection(
-    isSoundEnabled: Boolean,
-    onToggle: (Boolean) -> Unit
-) {
-    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column {
-                Text("Sound", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text(
-                    text = "Play sound effects during quizzes",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Switch(checked = isSoundEnabled, onCheckedChange = onToggle)
-        }
-    }
-}
-
-@Composable
 private fun DifficultySection(
     selectedDifficulty: Difficulty,
     onDifficultySelected: (Difficulty) -> Unit
 ) {
-    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(20.dp)) {
+    ElevatedCard(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp)
+        ) {
             Text(
                 text = "Challenge mode difficulty",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
+
             Spacer(Modifier.height(4.dp))
+
             Text(
                 text = "Applies the next time you start a Challenge quiz.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+
             Spacer(Modifier.height(12.dp))
 
             Difficulty.entries.forEach { difficulty ->
                 DifficultyRow(
                     difficulty = difficulty,
                     isSelected = difficulty == selectedDifficulty,
-                    onClick = { onDifficultySelected(difficulty) }
+                    onClick = {
+                        onDifficultySelected(difficulty)
+                    }
                 )
             }
         }
@@ -133,16 +114,26 @@ private fun DifficultyRow(
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        RadioButton(selected = isSelected, onClick = onClick)
+        RadioButton(
+            selected = isSelected,
+            onClick = onClick
+        )
+
         Spacer(Modifier.width(8.dp))
+
         Column {
             Text(
                 text = difficulty.label,
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                fontWeight = if (isSelected) {
+                    FontWeight.Bold
+                } else {
+                    FontWeight.Normal
+                }
             )
+
             Text(
-                text = "${difficulty.questionCount} questions \u00b7 ${difficulty.secondsPerQuestion}s each",
+                text = "${difficulty.questionCount} questions · ${difficulty.secondsPerQuestion}s each",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

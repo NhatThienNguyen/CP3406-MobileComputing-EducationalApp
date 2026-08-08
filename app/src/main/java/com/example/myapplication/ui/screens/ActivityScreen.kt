@@ -24,15 +24,11 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -41,27 +37,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myapplication.data.model.TriviaCategory
 import com.example.myapplication.ui.screens.activity.ActivityViewModel
-import kotlinx.coroutines.launch
 
-/**
- * Main learning interaction screen: pick Learning mode or Challenge mode.
- * Learning mode is still a placeholder. Challenge mode opens a topic-picker
- * dialog (5 random topics + "surprise me") and hands the choice off to
- * navigation, which opens ChallengeQuizScreen.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ActivityScreen(
+    onNavigateToLearning: () -> Unit,
     onNavigateToChallenge: (categoryId: Int?, categoryName: String) -> Unit,
     viewModel: ActivityViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
-    val coroutineScope = rememberCoroutineScope()
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Activity") }) },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        topBar = { TopAppBar(title = { Text("Activity") }) }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -80,12 +67,8 @@ fun ActivityScreen(
             ModeCard(
                 icon = Icons.Filled.MenuBook,
                 title = "Learning mode",
-                description = "Handpicked questions with explanations. No timer, no score — just learn at your own pace.",
-                onClick = {
-                    coroutineScope.launch {
-                        snackbarHostState.showSnackbar("Learning mode — coming soon")
-                    }
-                }
+                description = "Create your own topics and questions, with explanations. No timer, no score — just learn at your own pace.",
+                onClick = onNavigateToLearning
             )
 
             ModeCard(

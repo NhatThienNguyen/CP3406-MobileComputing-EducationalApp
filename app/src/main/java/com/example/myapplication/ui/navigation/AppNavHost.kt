@@ -44,43 +44,68 @@ fun AppNavHost() {
             AppBottomBar(navController)
         }
     ) { innerPadding ->
+
         NavHost(
             navController = navController,
             startDestination = Destination.Landing.route,
             modifier = Modifier.padding(innerPadding)
         ) {
+
             composable(Destination.Landing.route) {
                 LandingScreen()
             }
+
             composable(Destination.Activity.route) {
                 ActivityScreen(
+                    onNavigateToLearning = {
+                        // Add Learning navigation here
+                    },
                     onNavigateToChallenge = { categoryId, categoryName ->
-                        navController.navigate(challengeQuizRoute(categoryId, categoryName))
+                        navController.navigate(
+                            challengeQuizRoute(
+                                categoryId,
+                                categoryName
+                            )
+                        )
                     }
                 )
             }
+
             composable(Destination.Statistics.route) {
                 StatisticsScreen()
             }
+
             composable(Destination.Settings.route) {
                 SettingsScreen()
             }
+
             composable(
                 route = CHALLENGE_QUIZ_ROUTE,
                 arguments = listOf(
-                    navArgument("categoryId") { type = NavType.IntType },
-                    navArgument("categoryName") { type = NavType.StringType }
+                    navArgument("categoryId") {
+                        type = NavType.IntType
+                    },
+                    navArgument("categoryName") {
+                        type = NavType.StringType
+                    }
                 )
             ) { backStackEntry ->
+
                 val categoryId = backStackEntry.arguments
                     ?.getInt("categoryId")
                     ?.takeIf { it != NO_CATEGORY_ID }
-                val categoryName = backStackEntry.arguments?.getString("categoryName") ?: "Random"
+
+                val categoryName =
+                    backStackEntry.arguments
+                        ?.getString("categoryName")
+                        ?: "Random"
 
                 ChallengeQuizScreen(
                     categoryId = categoryId,
                     categoryName = categoryName,
-                    onFinish = { navController.popBackStack() }
+                    onFinish = {
+                        navController.popBackStack()
+                    }
                 )
             }
         }
