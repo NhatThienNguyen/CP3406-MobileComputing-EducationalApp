@@ -13,10 +13,8 @@ interface UserStatsRepository {
 
     fun updateUsername(newName: String)
 
-    //Called once a Challenge run finishes; only raises the stored bests.
     fun recordChallengeResult(score: Int, longestStreakThisRun: Int)
 
-    //Called each time a Learning-mode question is answered.
     fun recordLearningAnswer(isCorrect: Boolean)
 }
 

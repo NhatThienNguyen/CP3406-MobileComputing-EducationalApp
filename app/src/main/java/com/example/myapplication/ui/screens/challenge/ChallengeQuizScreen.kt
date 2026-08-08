@@ -92,6 +92,7 @@ fun ChallengeQuizScreen(
                         questionNumber = uiState.currentIndex + 1,
                         totalQuestions = uiState.totalQuestions,
                         secondsRemaining = uiState.secondsRemaining,
+                        secondsPerQuestion = uiState.secondsPerQuestion,
                         question = question,
                         selectedAnswer = uiState.selectedAnswer,
                         isAnswerLocked = uiState.isAnswerLocked,
@@ -189,6 +190,7 @@ private fun QuestionContent(
     questionNumber: Int,
     totalQuestions: Int,
     secondsRemaining: Int,
+    secondsPerQuestion: Int,
     question: TriviaQuestion,
     selectedAnswer: String?,
     isAnswerLocked: Boolean,
@@ -216,7 +218,7 @@ private fun QuestionContent(
         }
 
         LinearProgressIndicator(
-            progress = { secondsRemaining / ChallengeQuizViewModel.SECONDS_PER_QUESTION.toFloat() },
+            progress = { secondsRemaining / secondsPerQuestion.toFloat() },
             modifier = Modifier.fillMaxWidth()
         )
 
