@@ -16,6 +16,7 @@ interface UserStatsRepository {
     fun recordChallengeResult(score: Int, longestStreakThisRun: Int)
 
     fun recordLearningAnswer(isCorrect: Boolean)
+    fun clearStreakData()
 }
 
 object InMemoryUserStatsRepository : UserStatsRepository {
@@ -62,5 +63,14 @@ object InMemoryUserStatsRepository : UserStatsRepository {
         if (currentLearningStreak > _learningLongestStreak.value) {
             _learningLongestStreak.value = currentLearningStreak
         }
+    }
+
+    override fun clearStreakData() {
+        _dayStreak.value = 0
+        _challengeHighScore.value = 0
+        _challengeLongestStreak.value = 0
+        _learningQuestionsAnswered.value = 0
+        _learningLongestStreak.value = 0
+        currentLearningStreak = 0
     }
 }

@@ -22,10 +22,22 @@ import com.example.myapplication.ui.screens.LandingScreen
 import com.example.myapplication.ui.screens.SettingsScreen
 import com.example.myapplication.ui.screens.StatisticsScreen
 import com.example.myapplication.ui.screens.challenge.ChallengeQuizScreen
+import com.example.myapplication.ui.screens.learning.LearningPracticeScreen
+import com.example.myapplication.ui.screens.learning.LearningTopicDetailScreen
+import com.example.myapplication.ui.screens.learning.LearningTopicsScreen
 
 private const val CHALLENGE_QUIZ_BASE_ROUTE = "challenge_quiz"
 private const val CHALLENGE_QUIZ_ROUTE = "$CHALLENGE_QUIZ_BASE_ROUTE/{categoryId}/{categoryName}"
 private const val NO_CATEGORY_ID = -1
+private const val LEARNING_TOPICS_ROUTE = "learning_topics"
+private const val LEARNING_TOPIC_DETAIL_ROUTE = "learning_topic/{topicId}"
+private const val LEARNING_PRACTICE_ROUTE = "learning_practice/{topicId}"
+
+private fun learningTopicDetailRoute(topicId: String): String =
+    "learning_topic/${Uri.encode(topicId)}"
+
+private fun learningPracticeRoute(topicId: String): String =
+    "learning_practice/${Uri.encode(topicId)}"
 
 private fun challengeQuizRoute(categoryId: Int?, categoryName: String): String =
     "$CHALLENGE_QUIZ_BASE_ROUTE/${categoryId ?: NO_CATEGORY_ID}/${Uri.encode(categoryName)}"
@@ -58,7 +70,7 @@ fun AppNavHost() {
             composable(Destination.Activity.route) {
                 ActivityScreen(
                     onNavigateToLearning = {
-                        // Add Learning navigation here
+                        navController.navigate(LEARNING_TOPICS_ROUTE)
                     },
                     onNavigateToChallenge = { categoryId, categoryName ->
                         navController.navigate(
@@ -70,6 +82,67 @@ fun AppNavHost() {
                     }
                 )
             }
+
+            composable(LEARNING_TOPICS_ROUTE) {
+                LearningTopicsScreen(
+                    onOpenTopic = { topicId ->
+                        navController.navigate(
+                            learningTopicDetailRoute(topicId)
+                        )
+                    },
+                    onBack = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+
+            composable(
+                route = LEARNING_TOPIC_DETAIL_ROUTE,
+                arguments = listOf(
+                    navArgument("topicId") {
+                        type = NavType.StringType
+                    }
+                )
+            ) { backStackEntry ->
+
+                val topicId =
+                    backStackEntry.arguments?.getString("topicId")
+                        ?: return@composable
+
+                LearningTopicDetailScreen(
+                    topicId = topicId,
+                    onStartPractice = {
+                        navController.navigate(
+                            learningPracticeRoute(topicId)
+                        )
+                    },
+                    onBack = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+
+            composable(
+                route = LEARNING_PRACTICE_ROUTE,
+                arguments = listOf(
+                    navArgument("topicId") {
+                        type = NavType.StringType
+                    }
+                )
+            ) { backStackEntry ->
+
+                val topicId =
+                    backStackEntry.arguments?.getString("topicId")
+                        ?: return@composable
+
+                LearningPracticeScreen(
+                    topicId = topicId,
+                    onFinish = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+
 
             composable(Destination.Statistics.route) {
                 StatisticsScreen()
