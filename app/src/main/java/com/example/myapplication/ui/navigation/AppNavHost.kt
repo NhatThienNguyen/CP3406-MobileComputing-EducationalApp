@@ -1,5 +1,6 @@
 package com.example.myapplication.ui.navigation
 
+import android.net.Uri
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -10,19 +11,29 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.myapplication.ui.screens.ActivityScreen
 import com.example.myapplication.ui.screens.LandingScreen
 import com.example.myapplication.ui.screens.SettingsScreen
 import com.example.myapplication.ui.screens.StatisticsScreen
+import com.example.myapplication.ui.screens.challenge.ChallengeQuizScreen
+
+private const val CHALLENGE_QUIZ_BASE_ROUTE = "challenge_quiz"
+private const val CHALLENGE_QUIZ_ROUTE = "$CHALLENGE_QUIZ_BASE_ROUTE/{categoryId}/{categoryName}"
+private const val NO_CATEGORY_ID = -1
+
+private fun challengeQuizRoute(categoryId: Int?, categoryName: String): String =
+    "$CHALLENGE_QUIZ_BASE_ROUTE/${categoryId ?: NO_CATEGORY_ID}/${Uri.encode(categoryName)}"
 
 /**
  * Root composable: hosts a Scaffold with a bottom NavigationBar and a NavHost
- * that swaps between the four top-level screens. This is the single entry
- * point MainActivity calls into.
+ * that swaps between the four top-level screens, plus the (non-bottom-nav)
+ * Challenge quiz screen reached from the Activity tab.
  */
 @Composable
 fun AppNavHost() {
@@ -42,13 +53,35 @@ fun AppNavHost() {
                 LandingScreen()
             }
             composable(Destination.Activity.route) {
-                ActivityScreen()
+                ActivityScreen(
+                    onNavigateToChallenge = { categoryId, categoryName ->
+                        navController.navigate(challengeQuizRoute(categoryId, categoryName))
+                    }
+                )
             }
             composable(Destination.Statistics.route) {
                 StatisticsScreen()
             }
             composable(Destination.Settings.route) {
                 SettingsScreen()
+            }
+            composable(
+                route = CHALLENGE_QUIZ_ROUTE,
+                arguments = listOf(
+                    navArgument("categoryId") { type = NavType.IntType },
+                    navArgument("categoryName") { type = NavType.StringType }
+                )
+            ) { backStackEntry ->
+                val categoryId = backStackEntry.arguments
+                    ?.getInt("categoryId")
+                    ?.takeIf { it != NO_CATEGORY_ID }
+                val categoryName = backStackEntry.arguments?.getString("categoryName") ?: "Random"
+
+                ChallengeQuizScreen(
+                    categoryId = categoryId,
+                    categoryName = categoryName,
+                    onFinish = { navController.popBackStack() }
+                )
             }
         }
     }
@@ -66,7 +99,6 @@ private fun AppBottomBar(navController: androidx.navigation.NavHostController) {
                 selected = selected,
                 onClick = {
                     navController.navigate(destination.route) {
-                        // Avoid piling up a huge back stack when hopping between tabs.
                         popUpTo(navController.graph.findStartDestination().id) {
                             saveState = true
                         }
